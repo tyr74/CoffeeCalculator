@@ -1,0 +1,27 @@
+[
+    {
+        "name": "London/Light",
+        "buffer": 25,
+        "hardness": 80
+    },
+    {
+        "name": "SCA Balanced",
+        "buffer": 40,
+        "hardness": 60
+    },
+    {
+        "name": "Scott Rao/SCA+",
+        "buffer": 50,
+        "hardness": 75
+    },
+    {
+        "name": "Espresso/Dark",
+        "buffer": 55,
+        "hardness": 35
+    },
+    {
+        "name": "Cometeer",
+        "buffer": 10,
+        "hardness": 50
+    }
+]

@@ -32,11 +32,20 @@ def main():
     # --- STEP B: GET USER INPUT ---
     # This demonstrates the flexible input units
 
+    ratio = 60  # 60 g of coffee per liter of water
+
     # Example: User inputs "1.0 gal" or "300 mL"
     # raw_vol = float(input("Enter water amount: "))
     # raw_unit = input("Enter unit (gal, L, mL, oz): ")
     target_vol = Volume.parse_str(input("Enter water volume (gal, L, mL, oz): "))
-    actual_vol = target_vol + Volume(25, "ml")
+
+    input_vol = Volume((1000 * target_vol.liters) / (1000 - 2 * ratio), "L")
+
+    dose = ratio * input_vol.liters
+
+    actual_vol = (
+        Volume(0, target_vol.unit) + input_vol + Volume(25, "ml")
+    )  # Unit correction + needed input volume + kettle retention
 
     profiles = ProfileRegistry.load_from_file("water_profiles.json")
 
@@ -82,7 +91,7 @@ def main():
         # --- STEP D: OUTPUT ---
         print(f"\nRECIPE FOR: {actual_vol} ({actual_vol.grams_water:.1f} g)")
         print(f"Target: {t_alk} ppm Alkalinity | {t_hard} ppm Hardness")
-        print(f"Coffee: {target_vol.liters * 60:.1f} g (@ 60 g/L)")
+        print(f"Coffee: {dose:.1f} g (@ 60 g/L)")
         print("=" * 30)
 
         print(f"Remove {mass_buffer + mass_hardness:0.1f} g from water")

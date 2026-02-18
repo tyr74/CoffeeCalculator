@@ -2,7 +2,7 @@
 This calculator will take in a volume of water that the user wants to brew with, automatically adjust it for kettle retention, and then allow the user to calculate the water chemistry based on profiles.
 
 ## Volume Calculations
-It is assumed that the kettle retains around 25 mL of water. This amount is added to the total amount of water such that the water chemistry is as expected. In the future, this will also account for the retention of the grounds, but for the moment, it is just accounting for the kettle.
+It is assumed that the kettle retains around 25 mL of water. This amount is added to the total amount of water such that the water chemistry is as expected. The water retention of the coffee is also calculated with the assumption that each gram of ground coffee retains two grams of water.
 
 ## Water Chemistry Profiles
 The calculator allows the user to add water profiles by providing the alkalinity and hardness of the water as PPM as CaCO3. These profiles persist in a local JSON file.

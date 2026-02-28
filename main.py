@@ -18,7 +18,7 @@ def main():
     print("Please choose a function:")
     print("1. Water Mineralization Calculator")
     print("2. Brew and Dose Calculator")
-    print("3. Both")
+    print("3. Both Water & Brew")
     choice = input("Choice (1-3): ")
 
     match choice:
@@ -27,13 +27,13 @@ def main():
         case "2":
             brew()
         case _:
-            water()
+            input_vol = brew()
 
             print("")
             print("=" * 30)
             print("")
 
-            brew()
+            water(input_vol)
 
 
 if __name__ == "__main__":

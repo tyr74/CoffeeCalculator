@@ -8,7 +8,7 @@ from coffee_lib import (
 )
 
 
-def water():
+def water(water_vol: Volume = Volume(-1, "ml")):
     # --- STEP A: DEFINE YOUR STOCK SOLUTIONS ---
     # We use the "High Gain" (10x) Recipe
 
@@ -29,12 +29,13 @@ def water():
 
     # --- STEP B: GET USER INPUT ---
 
-    print("Enter desired water volume for recipe (L, mL, gal, oz):")
-    water_vol = Volume.parse_str(input("> "))
+    if water_vol.grams_water < 0:
+        print("Enter desired water volume for recipe (L, mL, gal, oz):")
+        water_vol = Volume.parse_str(input("> "))
+        print("-" * 50)
 
     profiles = ProfileRegistry.load_from_file("water_profiles.json")
 
-    print("-" * 50)
     # Profiles
 
     print("Select Profile:")

@@ -6,7 +6,9 @@ from coffee_lib import BrewMethod, BrewRatio, HotPourOver, IcedPourOver, Volume
 def brew():
     methods: list[type[BrewMethod]] = [HotPourOver, IcedPourOver]
 
-    print("Enter desired volume of finished coffee (mL, oz):")
+    print(
+        "Enter desired volume of finished coffee (mL, oz >2), or coffee dose (g, oz <2): "
+    )
     target_in = input("> ")
 
     print("Enter coffee to water ratio (C:W, g/L):")
@@ -30,6 +32,10 @@ def brew():
         dose = float(target_in.strip().split()[0])
         brew = method.from_coffee_dose(dose, ratio.g_L)
         target_vol = brew.target_vol
+    elif target_in.strip()[-2:] == "oz" and float(target_in.strip().split()[0]) <= 2:
+        dose = 28.34952 * float(target_in.strip().split()[0])
+        brew = method.from_coffee_dose(dose, ratio.g_L)
+        target_vol = brew.target_vol
     else:
         target_vol = Volume.parse_str(target_in)
         brew = method.from_liter_water(target_vol, ratio.g_L)
@@ -45,3 +51,5 @@ def brew():
     print("Input Water: " + str(actual_vol) + f" ({actual_vol.grams_water:.1f} g)")
     if brew.grams_ice != 0:
         print(f"Ice: {brew.grams_ice:.1f} g")
+
+    return actual_vol

@@ -59,7 +59,16 @@ class Volume:
 
     def __str__(self) -> str:
         """Returns the volume formatted in its original unit."""
-        return f"{self.magnitude:.2f} {self.unit}"
+        match self.unit.strip().lower():
+            case "l" | "gal":
+                precision = 3
+            case "oz":
+                precision = 2
+            case "ml":
+                precision = 1
+            case _:
+                precision = 1
+        return f"{self.magnitude:.{precision}f} {self.unit}"
 
     def __add__(self, rhs: Volume) -> Volume:
         return Volume(
@@ -173,8 +182,6 @@ class ProfileRegistry:
 
             for profile_data in raw_data:
                 registry.add(WaterProfile(**profile_data))
-
-            print(f"Loaded {len(registry._profiles)} profiles from {filepath}")
         except FileNotFoundError:
             print("File not found. Starting with empty registry.")
 
@@ -241,7 +248,7 @@ class IcedPourOver(BrewMethod):
 
     @property
     def grams_ice(self) -> float:
-        return (1 / 3) * (1 / 1000) * self.target_vol.liters
+        return (1 / 3) * 1000 * self.target_vol.liters
 
 
 class BrewRatio:

@@ -1,6 +1,7 @@
 import json
+from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
-from typing import List, Optional
+from typing import List
 
 
 # Constants and Chemical Data
@@ -30,8 +31,8 @@ class Volume:
     _FACTORS = {
         "l": 1.0,
         "ml": 0.001,
-        "gal": 3.785412,
-        "oz": 0.02957353,
+        "gal": 3.785411784,
+        "oz": 0.0283495231,
     }
 
     def __init__(self, magnitude: float, unit: str) -> None:
@@ -65,6 +66,9 @@ class Volume:
             (1 / self._FACTORS[self.unit.lower().strip()]) * (self.liters + rhs.liters),
             self.unit,
         )
+
+    def __rmul__(self, lhs: float) -> Volume:
+        return Volume(lhs * self.magnitude, self.unit)
 
 
 # Stock Solution Class
@@ -149,13 +153,13 @@ class ProfileRegistry:
 
     def save_to_file(self, filepath: str):
         """
-        Serializes all profiles to a single JSON file.
+        serializes all profiles to a single json file.
         """
         data_to_save = [asdict(profile) for profile in self._profiles]
 
         with open(filepath, "w") as f:
             json.dump(data_to_save, f, indent=4)
-        print(f"Saved {len(self._profiles)} configs to {filepath}")
+        print(f"saved {len(self._profiles)} configs to {filepath}")
 
     @classmethod
     def load_from_file(cls, filepath: str) -> "ProfileRegistry":
@@ -184,3 +188,77 @@ class ProfileRegistry:
 
     def __len__(self) -> int:
         return len(self._profiles)
+
+
+class BrewMethod(ABC):
+    name: str
+
+    def __init__(self, target_vol: Volume, coffee_dose: float):
+        self.target_vol = target_vol
+        self.coffee_dose = coffee_dose
+
+    @classmethod
+    def from_liter_water(cls, target_vol: Volume, ratio: float) -> BrewMethod:
+        dose = ratio * (1000 * target_vol.liters) / (1000 - 2 * ratio)
+
+        return cls(target_vol, dose)
+
+    @classmethod
+    def from_coffee_dose(cls, coffee_dose: float, ratio: float) -> BrewMethod:
+        target_vol = Volume(coffee_dose * (1000 / ratio - 2), "mL")
+
+        return cls(target_vol, coffee_dose)
+
+    @property
+    @abstractmethod
+    def input_water(self) -> Volume:
+        pass
+
+    @property
+    @abstractmethod
+    def grams_ice(self) -> float:
+        pass
+
+
+class HotPourOver(BrewMethod):
+    name = "Hot V60"
+
+    @property
+    def input_water(self) -> Volume:
+        return self.target_vol + Volume(self.coffee_dose * 2, "mL")
+
+    @property
+    def grams_ice(self) -> float:
+        return 0
+
+
+class IcedPourOver(BrewMethod):
+    name = "Japanese Iced V60"
+
+    @property
+    def input_water(self) -> Volume:
+        return (2 / 3) * self.target_vol + Volume(self.coffee_dose * 2, "mL")
+
+    @property
+    def grams_ice(self) -> float:
+        return (1 / 3) * (1 / 1000) * self.target_vol.liters
+
+
+class BrewRatio:
+    def __init__(self, g_L: float):
+        self.g_L = g_L
+
+    @classmethod
+    def parse_str(cls, input: str) -> BrewRatio:
+        if ":" in input:
+            coffee, water = input.strip().split(":")
+            return cls(float(coffee) / float(water) * 1000)
+        else:
+            return cls(float(input.strip().split()[0]))
+
+    def __str__(self) -> str:
+        if abs((1000 / self.g_L) - round((1000 / self.g_L))) < 0.1:
+            precision = 0
+        else:
+            precision = 1
+        return f"{self.g_L:.1f} g/L (1:{1000 / self.g_L:.{precision}f})"

@@ -1,6 +1,12 @@
+import sys
+
 from coffee_lib import (
     BAKING_SODA,
     EPSOM_SALT,
+    BrewMethod,
+    BrewRatio,
+    HotPourOver,
+    IcedPourOver,
     ProfileRegistry,
     StockSolution,
     Volume,
@@ -29,23 +35,44 @@ def main():
     print(f"  Hardness Stock:  {hardness_stock.ppm_strength:.1f} PPM (as CaCO3)")
     print("-" * 50)
 
+    methods: list[type[BrewMethod]] = [HotPourOver, IcedPourOver]
+
     # --- STEP B: GET USER INPUT ---
-    # This demonstrates the flexible input units
 
-    ratio = 60  # 60 g of coffee per liter of water
+    print(
+        "Enter desired volume of finished coffee (mL, oz) or desired coffee dose (g):"
+    )
+    target_in = input("> ")
 
-    # Example: User inputs "1.0 gal" or "300 mL"
-    # raw_vol = float(input("Enter water amount: "))
-    # raw_unit = input("Enter unit (gal, L, mL, oz): ")
-    target_vol = Volume.parse_str(input("Enter water volume (gal, L, mL, oz): "))
+    print("Enter coffee to water ratio (C:W, g/L):")
+    ratio_in = input("> ")
+    ratio = BrewRatio.parse_str(ratio_in)
 
-    input_vol = Volume((1000 * target_vol.liters) / (1000 - 2 * ratio), "L")
+    print("Choose your desired brew method: ")
+    for idx, method in enumerate(methods):
+        print(f"{idx+1}. " + method.name)
 
-    dose = ratio * input_vol.liters
+    method = input("Choice: ")
+    match method:
+        case "1":
+            method = methods[0]
+        case "2":
+            method = methods[1]
+        case _:
+            sys.exit("No brew method chosen")
 
-    actual_vol = (
-        Volume(0, target_vol.unit) + input_vol + Volume(25, "ml")
-    )  # Unit correction + needed input volume + kettle retention
+    if target_in.strip()[-1] == "g":
+        dose = float(target_in.strip().split()[0])
+        brew = method.from_coffee_dose(dose, ratio.g_L)
+        target_vol = brew.target_vol
+    else:
+        target_vol = Volume.parse_str(target_in)
+        brew = method.from_liter_water(target_vol, ratio.g_L)
+        dose = brew.coffee_dose
+
+    input_vol = brew.input_water
+
+    actual_vol = input_vol + Volume(10, "mL")
 
     profiles = ProfileRegistry.load_from_file("water_profiles.json")
 
@@ -91,7 +118,7 @@ def main():
         # --- STEP D: OUTPUT ---
         print(f"\nRECIPE FOR: {actual_vol} ({actual_vol.grams_water:.1f} g)")
         print(f"Target: {t_alk} ppm Alkalinity | {t_hard} ppm Hardness")
-        print(f"Coffee: {dose:.1f} g (@ 60 g/L)")
+        print("Coffee: " + str(ratio))
         print("=" * 30)
 
         print(f"Remove {mass_buffer + mass_hardness:0.1f} g from water")

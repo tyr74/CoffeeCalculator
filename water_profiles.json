@@ -20,8 +20,8 @@
         "hardness": 35
     },
     {
-        "name": "Cometeer",
-        "buffer": 10,
-        "hardness": 50
+        "name": "Decaf",
+        "buffer": 0,
+        "hardness": 60
     }
 ]

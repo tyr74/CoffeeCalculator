@@ -33,10 +33,12 @@ def brew():
         brew = method.from_coffee_dose(dose, ratio.g_L)
         target_vol = brew.target_vol
     elif target_in.strip()[-2:] == "oz" and float(target_in.strip().split()[0]) <= 2:
+        print("Ounces coffee dose.")
         dose = 28.34952 * float(target_in.strip().split()[0])
         brew = method.from_coffee_dose(dose, ratio.g_L)
         target_vol = brew.target_vol
     else:
+        print("Ounces target vol")
         target_vol = Volume.parse_str(target_in)
         brew = method.from_liter_water(target_vol, ratio.g_L)
         dose = brew.coffee_dose
@@ -47,7 +49,7 @@ def brew():
 
     print(f"\nRECIPE FOR: {target_vol} ")
     print("=" * 30)
-    print(f"Coffee: {brew.coffee_dose:.1f} @ " + str(ratio))
+    print(f"Coffee: {brew.coffee_dose:.1f} g @ " + str(ratio))
     print("Input Water: " + str(actual_vol) + f" ({actual_vol.grams_water:.1f} g)")
     if brew.grams_ice != 0:
         print(f"Ice: {brew.grams_ice:.1f} g")
